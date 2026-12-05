@@ -2,31 +2,35 @@
 
 **Training-Free Visual Layer Profiling for Vision-Language Models**
 
-Can a small set of unlabeled images tell us which vision layers are worth
-testing before the model generates an answer?
+[Paper on arXiv](https://arxiv.org/abs/2608.16263) · [PDF](https://arxiv.org/pdf/2608.16263)
 
-This release covers ScienceQA with LLaVA-Video-7B-Qwen2 (SigLIP) and
-Video-LLaVA-7B-hf (CLIP). It includes the historical measurements behind
-Figure 2 and the ScienceQA entries of Tables 1 and 3, plus a separate pipeline
-for new measurements. The remaining six tasks are documented with paper
-figures and [reported results](RESULTS.md). Runnable code covers ScienceQA only.
+Ruchen Liu, Yi Yang, Yiming Xu, Michael Ying Yang, Monika Sester and Bodo Rosenhahn
+
+We submitted this work to the [Explainable Computer Vision (eXCV) Workshop](https://excv-workshop.github.io/) at ECCV 2026.
+
+Which vision layer should supply the tokens for a new task? Testing every
+layer means generating an answer to every question, many times over.
+We ask how much of that search we can do with a few unlabeled images or
+video clips.
+
+This repository includes the ScienceQA code and archived measurements for
+LLaVA-Video-7B-Qwen2 and Video-LLaVA-7B-hf. For the other six tasks, we
+provide [figures and results](RESULTS.md) only.
 
 ## What the paper contributes
 
-1. **A training-free way to shortlist visual layers.** We adapt matrix-based
-   dataset entropy to a frozen VLM. For each layer we compute Visual Dataset
-   Entropy (VDE) across pooled image representations and rank the layers
-   without using answers, training a probe or updating weights.
-2. **A comparison across the projector.** We measure diversity before
-   projection and after projecting each token. Separately, Gromov-Wasserstein
-   (GW) measures how closely visual and question-side relationships agree.
-   Pre- and post-projector VDE yield independent rankings. GW is a diagnostic
-   and does not enter either ranking.
-3. **An empirical test of when profiling works.** The paper compares two
-   frozen VLMs across five image tasks and two video tasks. Top-3 retrieval
-   is more consistent for LLaVA-Video. On Video-LLaVA, high VDE can identify
-   a promising region while missing the best layer. The release below covers
-   the ScienceQA case study.
+- We adapt matrix-based dataset entropy to visual layer selection. At each
+  layer, we pool the tokens from each example into one vector. Visual
+  Dataset Entropy (VDE) measures how broadly these vectors spread across
+  directions. We rank layers by VDE before generating any answers.
+- We repeat the measurement after the multimodal projector to see whether
+  the same layers still rank highly. We also use Gromov-Wasserstein (GW)
+  distance to compare relationships among images with those among questions.
+  GW does not enter the VDE rankings.
+- We compare the rankings with downstream accuracy on five image tasks and
+  two video tasks. VDE-pre more often picks out the best measured position
+  in LLaVA-Video. In Video-LLaVA, several neighboring layers can have
+  similar VDE but quite different accuracies.
 
 ![Figure 1. Visual tokens are pooled before and after projection. VDE measures diversity at each stage. GW compares each visual matrix with question embeddings.](assets/framework.png)
 
@@ -64,27 +68,26 @@ LLaVA-Video and r = 0.63 for Video-LLaVA.*
 
 ## Beyond ScienceQA
 
-ScienceQA provides a case where both rankings select the best measured
-position. The other benchmarks test two harder questions. Does that
-agreement persist across tasks? Can profiling detect a shift away from
-the last visual state?
+On ScienceQA, both VDE rankings pick the accuracy peak. We next look at
+whether that agreement holds across image tasks and whether the peak
+moves when the input is a video.
 
-The figures below are reproduced from the paper. They retain the paper's
-layer labels and default markers. See the [per-task tables and source
-notes](RESULTS.md) for scan coverage, sample sizes and discrepancies.
+Figures 3–5 retain the manuscript's layer labels and default markers.
+The [results tables](RESULTS.md) list the sampling budgets, scan coverage
+and differences between the manuscript and the archived runs.
 
 ### Image tasks
 
 ![Figure 3. VDE before projection, VDE after projection and accuracy across five image tasks. Video-LLaVA is above LLaVA-Video.](assets/image-tasks.png)
 
-*Figure 3.* Read each row from left to right. For LLaVA-Video, VDE-pre
-peaks at label 27 on all five tasks. This agrees with accuracy, although
-always choosing the last position would do equally well here. CV-Bench 3D
-shows why the two VDE curves matter. After projection the peak moves to
-19, where accuracy is 75.92%, compared with 83.17% at 27. For Video-LLaVA,
-the upper layers often have similar VDE. On MMStar, both rankings miss
-the best position, but their first choice is only 0.60 percentage points
-below it.
+*Figure 3.* For LLaVA-Video, VDE-pre and accuracy peak at 27 on all
+five tasks. A fixed choice of 27 would do just as well on these images.
+Projection changes the ranking on CV-Bench 3D. VDE-post peaks at 19,
+where accuracy is 75.92%, down from 83.17% at 27.
+
+For Video-LLaVA, missing the peak sometimes costs very little. On MMStar,
+neither shortlist includes the best position, yet the first choice
+trails it by just 0.60 percentage points.
 
 ### Video tasks
 
@@ -104,10 +107,9 @@ which VDE-pre ranks first. Video-LLaVA peaks at 21 (37.00%), while both
 VDE signals rank 19 first (26.50%). VDE-post includes 21 in its Top-3.
 Here, testing the shortlist matters much more than on MMStar.
 
-Across these tasks, the practical distinction is between **finding
-promising layers** and **identifying the single best layer**. A short
-downstream check can resolve close candidates. GW adds context about
-cross-modal geometry without deciding their order.
+The gap between the first choice and the best measured layer tells us
+something the hit rate alone misses. On Video-LLaVA Gaze, that gap is
+10.50 points even though VDE-post scores a Top-3 hit.
 
 ## Repository guide
 
@@ -190,3 +192,21 @@ The metrics are usable independently via `metrics.vde(Z)` (raw, normalized)
 and `metrics.gw(Z, U)` (approximate L1 objective). Each row is one sample.
 The GPU GW solver uses fourth-order temporary storage and is intended for
 small sets of up to 100 samples.
+
+## Applications
+
+**Choosing layers for a new task.** Start with a small sample that reflects
+the images or clips you expect to see. Rank the layers by VDE-pre, then
+evaluate the top three and the model's native setting on the same labeled
+validation examples. If you have no labels, keep the shortlist. Entropy
+alone cannot tell you how accurate any of those layers will be.
+
+**Inspecting the projector.** Compare the pre- and post-projection rankings
+on the same examples. If the peaks move, as they do on CV-Bench 3D, test
+both leading candidates. When questions are available, GW can help you
+see where projection changes the relationship between visual and language
+representations. Use the same sample IDs on both sides.
+
+For another dataset, supply one pooled vector per example to the metric
+functions above. Keep preprocessing and token selection fixed across layers.
+For video, use the same sampled frames for profiling and evaluation.
