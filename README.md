@@ -8,7 +8,8 @@ testing before the model generates an answer?
 This release covers ScienceQA with LLaVA-Video-7B-Qwen2 (SigLIP) and
 Video-LLaVA-7B-hf (CLIP). It includes the historical measurements behind
 Figure 2 and the ScienceQA entries of Tables 1 and 3, plus a separate pipeline
-for new measurements. Other benchmarks are outside this release.
+for new measurements. The remaining six tasks are documented with paper
+figures and [reported results](RESULTS.md). Runnable code covers ScienceQA only.
 
 ## What the paper contributes
 
@@ -60,6 +61,53 @@ LLaVA-Video and r = 0.63 for Video-LLaVA.*
   New runs use the sampled images' own questions. This affects GW only.
 - Historical Video-LLaVA forced-layer runs included CLS. Native image
   inference drops CLS. The runner supports both conventions.
+
+## Beyond ScienceQA
+
+ScienceQA provides a case where both rankings select the best measured
+position. The other benchmarks test two harder questions. Does that
+agreement persist across tasks? Can profiling detect a shift away from
+the last visual state?
+
+The figures below are reproduced from the paper. They retain the paper's
+layer labels and default markers. See the [per-task tables and source
+notes](RESULTS.md) for scan coverage, sample sizes and discrepancies.
+
+### Image tasks
+
+![Figure 3. VDE before projection, VDE after projection and accuracy across five image tasks. Video-LLaVA is above LLaVA-Video.](assets/image-tasks.png)
+
+*Figure 3.* Read each row from left to right. For LLaVA-Video, VDE-pre
+peaks at label 27 on all five tasks. This agrees with accuracy, although
+always choosing the last position would do equally well here. CV-Bench 3D
+shows why the two VDE curves matter. After projection the peak moves to
+19, where accuracy is 75.92%, compared with 83.17% at 27. For Video-LLaVA,
+the upper layers often have similar VDE. On MMStar, both rankings miss
+the best position, but their first choice is only 0.60 percentage points
+below it.
+
+### Video tasks
+
+![Figure 4. Action Recognition accuracy and VDE above, GW below. LLaVA-Video is on the left and Video-LLaVA on the right.](assets/action.png)
+
+*Figure 4. HD-EPIC Action Recognition.* The paper reports the highest
+accuracy at 25 for LLaVA-Video and 22 for Video-LLaVA. GW is already low
+across several positions with different accuracies. A low value alone
+does not identify the peak. The archived Action rankings and evaluation
+counts differ from the manuscript, so exact retrieval claims for this
+task remain provisional.
+
+![Figure 5. Gaze Estimation accuracy and five-seed VDE profiles for the two models over the scanned upper layers.](assets/gaze.png)
+
+*Figure 5. HD-EPIC Gaze Estimation.* LLaVA-Video peaks at 23 (57.70%),
+which VDE-pre ranks first. Video-LLaVA peaks at 21 (37.00%), while both
+VDE signals rank 19 first (26.50%). VDE-post includes 21 in its Top-3.
+Here, testing the shortlist matters much more than on MMStar.
+
+Across these tasks, the practical distinction is between **finding
+promising layers** and **identifying the single best layer**. A short
+downstream check can resolve close candidates. GW adds context about
+cross-modal geometry without deciding their order.
 
 ## Repository guide
 
