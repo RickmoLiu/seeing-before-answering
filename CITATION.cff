@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "Please cite the paper below when using this software or its results."
+type: software
+title: "Seeing Before Answering: Training-Free Visual Layer Profiling for Vision-Language Models"
+repository-code: "https://github.com/RickmoLiu/seeing-before-answering"
+authors:
+  - family-names: "Liu"
+    given-names: "Ruchen"
+  - family-names: "Yang"
+    given-names: "Yi"
+  - family-names: "Xu"
+    given-names: "Yiming"
+  - family-names: "Yang"
+    given-names: "Michael Ying"
+  - family-names: "Sester"
+    given-names: "Monika"
+  - family-names: "Rosenhahn"
+    given-names: "Bodo"
+preferred-citation:
+  type: conference-paper
+  title: "Seeing Before Answering: Training-Free Visual Layer Profiling for Vision-Language Models"
+  authors:
+    - family-names: "Liu"
+      given-names: "Ruchen"
+    - family-names: "Yang"
+      given-names: "Yi"
+    - family-names: "Xu"
+      given-names: "Yiming"
+    - family-names: "Yang"
+      given-names: "Michael Ying"
+    - family-names: "Sester"
+      given-names: "Monika"
+    - family-names: "Rosenhahn"
+      given-names: "Bodo"
+  year: 2026
+  collection-title: "Explainable Computer Vision (eXCV) Workshop, ECCV 2026"
+  url: "https://arxiv.org/abs/2608.16263"

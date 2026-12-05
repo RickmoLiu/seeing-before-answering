@@ -6,7 +6,7 @@
 
 Ruchen Liu, Yi Yang, Yiming Xu, Michael Ying Yang, Monika Sester and Bodo Rosenhahn
 
-We submitted this work to the [Explainable Computer Vision (eXCV) Workshop](https://excv-workshop.github.io/) at ECCV 2026.
+**Accepted at the [eXCV Workshop](https://excv-workshop.github.io/), ECCV 2026** · [Cite this paper](CITATION.cff)
 
 Which vision layer should supply the tokens for a new task? Testing every
 layer means generating an answer to every question, many times over.
