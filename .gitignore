@@ -1,0 +1,10 @@
+outputs/
+__pycache__/
+.venv/
+.env*
+*.npz
+*.pt
+*.safetensors
+*.parquet
+*.bin
+*.log

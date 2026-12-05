@@ -1,0 +1,7 @@
+numpy>=1.24,<2
+pandas>=2,<3
+scipy>=1.10,<2
+matplotlib>=3.7,<4
+Pillow
+pyarrow
+tqdm
